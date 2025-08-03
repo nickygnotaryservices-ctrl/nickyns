@@ -1,0 +1,86 @@
+import { useState, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+export default function NotaryApp() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [adminMode, setAdminMode] = useState(false);
+  const [contactMethod, setContactMethod] = useState("phone"); // Default contact method
+  const [phone, setPhone] = useState("2526391040");
+  const [email, setEmail] = useState("nickygnotaryservices@gmail.com");
+  const quoteFormRef = useRef(null);
+
+  const scrollToQuoteForm = () => {
+    if (quoteFormRef.current) {
+      quoteFormRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handleContactClick = () => {
+    if (contactMethod === "phone") {
+      window.location.href = `tel:${phone}`;
+    } else {
+      window.location.href = `mailto:${email}`;
+    }
+  };
+
+  return (
+    <div className="p-6 max-w-lg mx-auto space-y-6 bg-gradient-to-b from-green-100 to-white shadow-xl rounded-xl border border-green-300">
+      {/* Welcome Screen */}
+      {!isAuthenticated && !adminMode && (
+        <Card className="bg-white shadow-lg border-green-400">
+          <CardContent className="p-6 space-y-4 text-center">
+            <h1 className="text-3xl font-bold text-green-900">Nicky G Notary Service</h1>
+            <p className="italic text-green-700">Reliable Mobile Notary for All of North Carolina</p>
+            <p className="text-gray-700 text-sm mt-3">
+              Welcome to Nicky G Notary Service. We proudly provide <strong>professional, mobile, and flexible notary services</strong> across the state of North Carolina.
+              Your documents will be handled with <strong>precision, confidentiality, and care</strong> — every time.
+            </p>
+            <ul className="text-gray-600 text-sm mt-4 space-y-1">
+              <li>• General Notary Work</li>
+              <li>• Loan & Real Estate Closings</li>
+              <li>• Oaths & Affirmations</li>
+              <li>• Document Certification</li>
+              <li>• Safe Deposit Box Inventory</li>
+            </ul>
+            <div className="flex justify-center space-x-3 mt-6">
+              <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={scrollToQuoteForm}>Request a Quote</Button>
+              <Button className="bg-yellow-500 hover:bg-yellow-600 text-white" onClick={handleContactClick}>Contact Us</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Quote Form */}
+      <div ref={quoteFormRef} className="bg-white shadow-lg border p-6 rounded-lg mt-8">
+        <h2 className="text-xl font-bold text-green-900 mb-4">Request a Quote</h2>
+        <Input placeholder="Your Name" className="mb-3" />
+        <Input placeholder="Your Email" className="mb-3" />
+        <Input placeholder="Your Phone" className="mb-3" />
+        <Button className="bg-green-600 hover:bg-green-700 text-white w-full">Submit</Button>
+      </div>
+
+      {/* Admin Mode - Contact Method Toggle */}
+      {isAuthenticated && adminMode && (
+        <Card className="bg-white shadow-lg border-green-400 mt-6">
+          <CardContent className="p-6 space-y-4">
+            <h2 className="text-lg font-bold text-green-900">Admin Settings</h2>
+            <Select value={contactMethod} onValueChange={setContactMethod}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select Contact Method" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="phone">Phone</SelectItem>
+                <SelectItem value="email">Email</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input placeholder="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
